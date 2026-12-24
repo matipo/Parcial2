@@ -18,6 +18,7 @@ void crear_archivo(){
     FILE *archivo = fopen("calificaciones.txt", "w");
 
     if(archivo != NULL){
+        // agregamos nombres y notas de ejemplo
         fputs("Matias Rocha, 6.0\n", archivo);
         fputs("Miguel Rocha, 6.0\n", archivo);
         fputs("Camilo Velazquez, 6.0\n", archivo);
@@ -35,6 +36,7 @@ void crear_archivo(){
         fputs("Martina Vera, 5.3\n", archivo);
         fputs("Diego Silva, 4.8\n", archivo);
 
+        // revisamos el cierre para confirmar que todo se guardo correctamente
         if(fclose(archivo) == 0){
             printf("Archivo creado correctamente\n");
         }else{
@@ -82,6 +84,7 @@ void crear_respaldo(){
         return;
     }
 
+    // copiamos los datos por bloques hasta el final
     while((cant = fread(buffer, 1, sizeof(buffer), archivo)) > 0){
 
         if(fwrite(buffer, 1, cant, archivo_respaldo) != cant){
@@ -91,6 +94,7 @@ void crear_respaldo(){
         }
     }
 
+    // comprobamos si hubo algun error al leer o cerrar
     if(ferror(archivo)){
         printf("No se puede leer el archivo original\n");
         correcto = 0;
@@ -120,6 +124,7 @@ void crear_respaldo(){
 
 void restaurar(){
 
+    // abrimos el respaldo y creamos un archivo temporal para no perder el original
     FILE *archivo_respaldo = fopen("respaldo calificaciones/respCalificaciones.txt", "rb");
     FILE *archivo_restaurado = fopen("calificacionesRest.txt", "wb");
 
@@ -136,6 +141,7 @@ void restaurar(){
         return;
     }
 
+    // copiamos el respaldo al archivo temporal
     while((cant = fread(buffer, 1, sizeof(buffer), archivo_respaldo)) > 0){
 
         if(fwrite(buffer, 1, cant, archivo_restaurado) != cant){
@@ -160,6 +166,7 @@ void restaurar(){
         correcto = 0;
     }
 
+    // comparamos ambos archivos caracter por caracter
     if(correcto == 1){
 
         FILE *comparar_archivo_resp = fopen("respaldo calificaciones/respCalificaciones.txt", "rb");
@@ -208,6 +215,7 @@ void restaurar(){
             }
         }
 
+        // si son iguales reemplazamos el archivo original
         if(correcto == 1){
 
             if(rename("calificacionesRest.txt", "calificaciones.txt") == 0){
@@ -297,6 +305,7 @@ void consulta(){
     }
 }
 
+// cambiamos los permisos a 0600 para que solo el propietario pueda leer y escribir
 void modificar_permisos(){
 
     if(chmod("calificaciones.txt", 0600) == 0){
